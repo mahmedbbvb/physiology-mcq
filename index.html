@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>الفسيولوجيا · أسئلة بنمط كويز الدكتور</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='45' font-size='38' font-family='sans-serif' font-weight='700' fill='%23fff' text-anchor='middle'%3E%D8%AA%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --ink:#111827; --muted:#6b7280; --line:#dfe3ea;
+  --accent:#0f766e; --accent-ink:#ffffff;
+  --ok-bg:#dcfce7; --ok-line:#16a34a; --ok-ink:#14532d;
+  --no-bg:#fee2e2; --no-line:#dc2626; --no-ink:#7f1d1d;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+  -webkit-text-size-adjust:100%;
+  overflow-x:hidden;
+}
+h1,h2,p{margin:0}
+button{font-family:inherit}
+
+.topbar{
+  position:sticky; top:0; z-index:20;
+  background:rgba(255,255,255,.97);
+  border-bottom:1px solid var(--line);
+  padding:10px 12px 8px;
+  backdrop-filter:saturate(1.2) blur(6px);
+}
+.topbar-row{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.brand{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis}
+.tabs{flex:0 0 auto; margin-inline-start:auto}
+.brand{font-size:14.5px; font-weight:700; color:var(--accent); white-space:nowrap}
+.tabs{display:flex; gap:5px}
+.tab{
+  border:1px solid var(--line); background:#fff; color:#374151;
+  border-radius:999px; padding:6px 10px; font-size:12.5px; font-weight:600;
+  display:inline-flex; align-items:center; gap:5px; white-space:nowrap;
+}
+.tab.is-active{background:var(--accent); border-color:var(--accent); color:#fff}
+.badge{
+  background:#e5e7eb; color:#374151; border-radius:999px;
+  min-width:18px; padding:0 5px; font-size:11px; line-height:18px; text-align:center;
+}
+.tab.is-active .badge{background:rgba(255,255,255,.25); color:#fff}
+.meta{display:flex; align-items:center; justify-content:space-between; margin-top:8px; font-size:13px; font-weight:600}
+.muted{color:var(--muted); font-weight:500}
+.progress{height:5px; background:#e5e7eb; border-radius:999px; margin-top:6px; overflow:hidden}
+.progress-fill{height:100%; width:0; background:var(--accent); border-radius:999px; transition:width .2s ease}
+
+main{padding:12px 12px calc(116px + env(safe-area-inset-bottom)); max-width:640px; margin:0 auto}
+
+@media (max-width:359px){
+  .brand{font-size:13px}
+  .tab{font-size:11.5px; padding:5px 7px; gap:4px}
+  .badge{min-width:16px; font-size:10px; line-height:16px; padding:0 4px}
+}
+
+/* ---------- home ---------- */
+.home-head{margin:2px 2px 12px}
+.home-head h2{font-size:18px; margin-bottom:3px}
+.home-head p{font-size:13px}
+.lectures{display:grid; gap:10px}
+.lec{
+  background:#fff; border:1px solid var(--line); border-radius:16px;
+  box-shadow:0 1px 2px rgba(16,24,40,.04); overflow:hidden;
+}
+.lec-main{
+  display:grid; gap:7px; width:100%; padding:14px 14px 13px;
+  background:none; border:0; text-align:start; cursor:pointer; color:inherit;
+}
+.lec-main:active{background:#f9fafb}
+.lec-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.lec-title{font-size:15px; font-weight:700; color:var(--ink); flex:1 1 auto}
+.lec-title bdi{unicode-bidi:isolate}
+.lec-count{
+  font-size:11.5px; font-weight:700; color:var(--muted);
+  background:#f3f4f6; border-radius:999px; padding:3px 8px; white-space:nowrap;
+}
+.lec-sub{font-size:12px; color:var(--muted); direction:ltr; text-align:right}
+.lec-note{font-size:11.5px; color:#4b5563; background:#f7f8fa; border:1px solid #e6e9ee; border-radius:10px; padding:7px 9px; line-height:1.55}
+.lec-note.warn{color:#92400e; background:#fffbeb; border-color:#fde68a}
+.lec-bar{height:6px; background:#eef1f5; border-radius:999px; overflow:hidden; margin-top:2px}
+.lec-bar i{display:block; height:100%; background:var(--accent); border-radius:999px}
+.lec-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; font-weight:600}
+.lec-progress{color:var(--muted)}
+.lec-go{color:var(--accent)}
+
+/* ---------- quiz ---------- */
+.qhead{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 2px 9px}
+.qchip{
+  font-size:11.5px; font-weight:700; color:#374151; background:#eef1f5;
+  border:1px solid #e2e6ec; border-radius:999px; padding:3px 9px; direction:ltr;
+}
+.qchip.lec{background:#ecfdf5; border-color:#a7f3d0; color:#0f766e}
+.qchip.derived{background:#fffbeb; border-color:#fde68a; color:#92400e}
+.qcard{
+  margin:0 0 12px; background:#fff; border:1px solid var(--line);
+  border-radius:16px; padding:14px 15px;
+  box-shadow:0 1px 2px rgba(16,24,40,.04);
+}
+.qtext{
+  direction:ltr; text-align:left; font-size:16px; line-height:1.5;
+  font-weight:600; color:#111827; overflow-wrap:break-word;
+}
+.qtext sub{font-size:.72em}
+.options{display:grid; gap:9px}
+.opt{
+  direction:ltr; text-align:left;
+  width:100%; padding:13px 15px; min-height:52px;
+  border:1.5px solid var(--line); border-radius:13px; background:#fff;
+  font-size:15.5px; line-height:1.4; color:#1f2937; font-weight:500;
+  transition:background .12s ease,border-color .12s ease;
+  cursor:pointer;
+}
+.opt:active{transform:scale(.995)}
+.opt .ol{font-weight:700; color:var(--muted); margin-inline-end:6px}
+.opt .ot{unicode-bidi:isolate; overflow-wrap:break-word}
+.opt sub{font-size:.72em}
+.opt.correct{background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok-ink); font-weight:700}
+.opt.correct .ol{color:var(--ok-ink)}
+.opt.wrong{background:var(--no-bg); border-color:var(--no-line); color:var(--no-ink); font-weight:700}
+.opt.wrong .ol{color:var(--no-ink)}
+.opt[disabled]{cursor:default}
+.feedback{margin-top:12px; font-size:14.5px; font-weight:600; min-height:22px; line-height:1.5; overflow-wrap:break-word}
+.feedback.ok{color:#15803d}
+.feedback.no{color:#b91c1c}
+.feedback .en{unicode-bidi:isolate; direction:ltr; display:inline-block}
+.qnote{
+  margin-top:10px; font-size:12.5px; line-height:1.6; color:#92400e;
+  background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:9px 11px;
+}
+.qnote .en{unicode-bidi:isolate; direction:ltr}
+.qnote sub{font-size:.72em}
+.pagefoot{margin-top:24px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap}
+.foot-btn{
+  display:inline-flex; align-items:center; gap:7px;
+  border:1px solid var(--line); background:#fff; color:#374151;
+  border-radius:999px; padding:10px 15px; font-size:14px; font-weight:600;
+  box-shadow:0 1px 2px rgba(16,24,40,.05); min-height:40px;
+}
+.foot-btn svg{width:17px; height:17px; flex:none}
+.foot-btn.danger{color:#b91c1c; border-color:#fca5a5; background:#fff}
+
+/* ---------- mistakes ---------- */
+.mistakes-head{margin-bottom:10px}
+.mistakes-head h2{font-size:18px; margin-bottom:4px}
+.mistakes-head p{font-size:13px}
+.filters{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
+.chip{
+  border:1px solid var(--line); background:#fff; color:#374151;
+  border-radius:999px; padding:6px 11px; font-size:12.5px; font-weight:600;
+}
+.chip.is-active{background:var(--accent); border-color:var(--accent); color:#fff}
+.mistakes-list{display:grid; gap:12px}
+.m-group{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:13.5px; font-weight:700; color:var(--accent); margin:6px 2px 0;
+}
+.m-group span{font-size:12px; font-weight:600; color:var(--muted)}
+.m-card{background:#fff; border:1px solid var(--line); border-radius:16px; padding:12px 13px}
+.m-body{display:grid; gap:5px}
+.m-title{font-size:12px; font-weight:700; color:var(--muted)}
+.m-title bdi{unicode-bidi:isolate; direction:ltr}
+.m-q{direction:ltr; text-align:left; font-size:14px; color:#1f2937; line-height:1.45; font-weight:600; margin:2px 0 3px; overflow-wrap:break-word}
+.m-q sub{font-size:.72em}
+.m-chosen{font-size:13.5px; color:#b91c1c; line-height:1.45; overflow-wrap:break-word}
+.m-right{font-size:13.5px; color:#15803d; font-weight:600; line-height:1.45; overflow-wrap:break-word}
+.m-chosen .en,.m-right .en{unicode-bidi:isolate; direction:ltr; display:inline-block}
+.m-chosen sub,.m-right sub{font-size:.72em}
+.m-jump{
+  justify-self:start; margin-top:7px; border:1px solid var(--accent);
+  background:#ecfdf5; color:var(--accent); font-size:13px; font-weight:700;
+  border-radius:10px; padding:8px 12px;
+}
+.empty{color:var(--muted); text-align:center; padding:28px 10px; font-size:14.5px; line-height:1.6}
+
+/* ---------- nav ---------- */
+.navbar{
+  position:fixed; inset-inline:0; bottom:0; z-index:20;
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:#fff; border-top:1px solid var(--line);
+  box-shadow:0 -2px 10px rgba(16,24,40,.06);
+  max-width:640px; margin:0 auto;
+}
+.nav-btn{
+  padding:14px 10px; border-radius:13px; border:1.5px solid var(--line);
+  background:#fff; font-size:16px; font-weight:700; color:#374151;
+}
+.nav-btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+.nav-btn:disabled{opacity:.4}
+.nav-btn.danger{background:#dc2626; border-color:#dc2626; color:#fff}
+
+/* ---------- modals ---------- */
+.modal{
+  position:fixed; inset:0; z-index:40; background:rgba(17,24,39,.45);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.modal-card{
+  background:#fff; border-radius:18px; padding:18px; width:100%; max-width:340px;
+  box-shadow:0 12px 40px rgba(0,0,0,.25);
+}
+.modal-card h2{font-size:17px; margin-bottom:8px}
+.modal-card p{font-size:14px; color:#4b5563; line-height:1.5}
+.modal-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px}
+.toast{
+  position:fixed; inset-inline:0; bottom:86px; z-index:50;
+  margin:0 auto; width:max-content; max-width:90%;
+  background:#111827; color:#fff; font-size:13.5px; font-weight:600;
+  padding:10px 16px; border-radius:999px;
+}
+body.is-locked{overflow:hidden}
+.intro-modal{background:rgba(17,24,39,.55); z-index:45; padding:18px}
+.intro-card{
+  font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  max-width:340px; padding:20px 18px 18px; max-height:calc(100vh - 36px);
+  overflow-y:auto; border-radius:20px;
+}
+.intro-warn{display:flex; justify-content:center; margin:0 0 10px}
+.intro-warn svg{display:block}
+.intro-card h2{font-size:17px; color:#374151; font-weight:700; margin-bottom:12px; text-align:center}
+.intro-card .intro-line{font-size:14.5px; line-height:1.65; color:#4b5563; margin:0 0 9px}
+.intro-card .intro-line:last-of-type{margin-bottom:0}
+.intro-card .intro-highlight{
+  margin:15px 0 17px; padding:13px 10px; border-radius:13px;
+  background:#fffbeb; color:#92400e; border:1px solid #fde68a;
+  font-size:20px; font-weight:800; line-height:1.55; text-align:center;
+  letter-spacing:.2px;
+}
+.intro-card .intro-highlight .saw{height:1.4em; width:auto; vertical-align:-0.2em; margin-inline-start:3px}
+.intro-ok{width:100%; padding:14px 10px; font-size:15.5px; border-radius:13px}
+.about-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px}
+.about-actions .nav-btn{font-size:14px; padding:13px 8px}
+
+/* ---------- link back to the subject hub ---------- */
+.foot-btn.hub{color:var(--accent); border-color:#a7f3d0; background:#ecfdf5; text-decoration:none}
+.foot-btn.hub:active{background:#d1fae5}
+
+.study{display:grid; gap:10px; margin-top:10px}
+.study-card{background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:11px 12px}
+.study-title{font-size:12.5px; font-weight:800; color:#0f766e; margin-bottom:8px; display:flex; align-items:center; gap:6px}
+.study-title::before{content:""; width:7px; height:7px; border-radius:50%; background:#0f766e; flex:none}
+.terms{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.terms li{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; font-size:14px; line-height:1.45; padding:5px 8px; border-radius:9px; background:#f8fafc}
+.term-en{font-weight:700; color:#0f172a; letter-spacing:.1px}
+.term-eq{color:#9ca3af; font-weight:600}
+.term-ar{color:#134e4a; font-weight:600}
+.explain-card{background:#f0fdfa; border-color:#99f6e4}
+.explain-text{font-size:14.5px; line-height:1.7; color:#134e4a; margin:0; font-weight:500}
+.m-terms{font-size:12.5px; color:#0f172a; background:#f8fafc; border-radius:8px; padding:6px 8px; line-height:1.6}
+.m-explain{font-size:12.5px; color:#134e4a; background:#f0fdfa; border-radius:8px; padding:6px 8px; line-height:1.6}
+
+/* General Anatomy site additions on top of the shared study-app styles */
+.brandbox{display:flex; flex-direction:column; gap:2px; min-width:0}
+.credit{
+  font-size:12.5px; font-weight:700; color:#0f766e; opacity:.9;
+  direction:ltr; text-align:right; letter-spacing:.2px;
+}
+.chip{
+  border:1px solid var(--line); background:#fff; color:#374151;
+  border-radius:999px; padding:7px 11px; font-size:12.5px; font-weight:600;
+  min-height:34px;
+}
+.chip.on{background:#0f766e; border-color:#0f766e; color:#fff}
+.opt .opt-k{
+  display:inline-block; font-weight:800; color:var(--muted);
+  margin-inline-end:8px; min-width:14px;
+}
+.opt .opt-t{unicode-bidi:isolate; overflow-wrap:break-word}
+.opt.correct .opt-k{color:var(--ok-ink)}
+.opt.wrong .opt-k{color:var(--no-ink)}
+.mistake-card{background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:12px}
+.mistake-card .qtext{font-size:15px; margin-bottom:10px}
+.mistake-card .explain-text{margin-top:8px; font-size:13.5px; color:#374151; line-height:1.6}
+@media (max-width:420px){
+  .brand{font-size:15px}
+  .credit{font-size:11px}
+  .tab{font-size:12.5px; padding:6px 9px}
+  .chip{font-size:11.5px; padding:6px 9px}
+}
+
+
+.practical-head{padding:14px 16px 4px}
+.practical-head h2{font-size:18px;margin:0 0 4px}
+.practical-filter{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:8px}
+.pq-card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 16px;padding:14px}
+.pq-img{display:block;max-width:100%;max-height:56vh;width:auto;height:auto;margin:0 auto 12px;border-radius:10px;background:#fff;object-fit:contain}
+.pq-stem{font-size:15px;line-height:1.6;margin-bottom:12px}
+.pq-opt{display:block;width:100%;text-align:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px;font-size:14px;line-height:1.45;color:var(--ink)}
+.pq-opt.is-ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+.pq-opt.is-no{background:var(--no-bg);border-color:var(--no-line);color:var(--no-ink)}
+.pq-imp{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;font-size:11px;padding:2px 8px;margin-bottom:8px}
+.pq-study{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:13.5px;line-height:1.7}
+.pq-terms{margin:0 0 8px;padding:0;list-style:none}
+.pq-terms li{margin:2px 0}
+.pq-terms b{color:var(--accent)}
+.practical-nav{display:flex;gap:10px;padding:8px 16px 24px}
+.practical-nav .nav-btn{flex:1}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brandbox">
+      <h1 class="brand">مراجعة الفسيولوجي</h1>
+      <p class="credit">Dr.Mohamed Rady</p>
+    </div>
+    <div class="tabs">
+      <button class="tab is-active" id="tabQuiz" type="button">الأسئلة</button>
+      <button class="tab" id="tabMistakes" type="button">الأخطاء <span class="badge" id="mistakeBadge">0</span></button>
+    </div>
+  </div>
+  <div class="meta">
+    <span id="counter">…</span>
+    <span id="answeredCount" class="muted">…</span>
+  </div>
+  <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<main>
+  <section id="quizView">
+    <div class="filters" id="sectionFilters"></div>
+    <div class="qhead">
+      <span class="qchip" id="qChip">Q1</span>
+      <span class="qchip lec" id="qSec">…</span>
+      <span class="qchip derived" id="qSource" hidden>من الملف</span>
+    </div>
+    <div class="qcard">
+      <p class="qtext" id="qText"></p>
+    </div>
+    <div class="options" id="options" role="group" aria-label="الاختيارات"></div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+
+    <div class="study" id="studyBlock" hidden>
+      <div class="study-card">
+        <div class="study-title">الكلمات المهمة</div>
+        <ul class="terms" id="termsList"></ul>
+      </div>
+      <div class="study-card explain-card">
+        <div class="study-title">الشرح</div>
+        <p class="explain-text" id="explainText"></p>
+      </div>
+    </div>
+    <div class="pagefoot">
+      <a class="foot-btn hub" href="https://mahmedbbvb.github.io/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.5 12 4l8 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.2c0 .5.4.8.9.8h10.2c.5 0 .9-.3.9-.8V10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>كل المواد</span></a>
+      <button id="aboutBtn" type="button" class="foot-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="11.1" y="10.4" width="1.9" height="6.4" rx=".95" fill="currentColor"/><circle cx="12.05" cy="7.7" r="1.15" fill="currentColor"/></svg>
+        <span>عن التطبيق</span>
+      </button>
+      <button id="clearBtn" type="button" class="foot-btn danger">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 7h15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M9.4 7V5.2c0-.7.6-1.2 1.2-1.2h2.8c.7 0 1.2.5 1.2 1.2V7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M6.6 7.4l.8 11c.05.7.6 1.2 1.3 1.2h6.6c.7 0 1.25-.5 1.3-1.2l.8-11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>مسح البيانات</span>
+      </button>
+    </div>
+  </section>
+
+
+  <section id="mistakesView" hidden>
+    <div class="mistakes-head">
+      <h2>الأخطاء</h2>
+      <p id="mistakesSummary" class="muted"></p>
+    </div>
+    <div id="mistakesList" class="mistakes-list"></div>
+  </section>
+</main>
+
+<nav class="navbar" id="navbar">
+  <button id="prevBtn" type="button" class="nav-btn">السابق</button>
+  <button id="nextBtn" type="button" class="nav-btn primary">التالي</button>
+</nav>
+
+<div class="modal" id="clearModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">مسح كل البيانات؟</h2>
+    <p>سيتم حذف كل إجاباتك وتقدمك في هذا الجهاز. لا يمكن التراجع عن ذلك.</p>
+    <div class="modal-actions">
+      <button id="cancelClear" type="button" class="nav-btn">إلغاء</button>
+      <button id="confirmClear" type="button" class="nav-btn danger">مسح كل شيء</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="aboutModal" hidden>
+  <div class="modal-card intro-card about-card" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle">عن التطبيق</h2>
+    <p class="intro-line">فسيولوجيا (Physiology): 77 سؤال اختيار من متعدد بنفس نمط كويز الدكتور — حالة قصيرة، وكل الاختيارات subtypes من نفس العيلة (M1/M2/M3/M4 أو Alpha 1/Beta 1/Beta 2/Beta 3).</p>
+    <p class="intro-line">كل سؤال مبني على سلايدات محاضراتك: الأوتونوميك 1 لحد 5، فسيولوجيا العصب 1 و2، والوصلة العصبية العضلية.</p>
+    <p class="intro-line">بعد كل إجابة هتلاقي الكلمات المهمة (English = عربي) وشرح قصير بالمصري.</p>
+    <p class="intro-line">قسم الأخطاء بينزل منه السؤال أول ما تحله صح. إجاباتك محفوظة على الجهاز ده بس، مفيش حساب ولا سيرفر.</p>
+    <div class="about-actions">
+      <button id="aboutClose" type="button" class="nav-btn primary">تمام</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+window.APP_DATA = {"sections":[["all","كل الأسئلة"],["receptors","المستقبلات (M و Alpha/Beta)"],["symp","السمبثاوي"],["para","الباراسمبثاوي"],["nt","النواقل والأدوية"],["disorders","اضطرابات الأوتونوميك"],["nerve","فسيولوجيا العصب"],["nmj","الوصلة العصبية العضلية"]],"questions":[{"id":"p1","i":1,"sec":"receptors","q":"A 58-year-old man with bronchial asthma uses an inhaler that widens the bronchi. Which receptor is stimulated?","o":["Beta 2 receptors","Beta 1 receptors","Beta 3 receptors","Alpha 1 receptors"],"a":0,"ex":"الـbeta 2 في جدار الـbronchi بيعمل relaxation للعضلة الملساء، فالـbronchus يتوسع (bronchodilatation). الـbeta 1 في القلب، والـbeta 3 في الـadipose tissue.","terms":[["bronchodilatation","توسع الشعب"],["bronchial smooth muscle","العضلة الملساء للشعب"]]},{"id":"p2","i":2,"sec":"receptors","q":"A patient with heart failure is given a drug that increases the heart rate and the force of contraction. Which receptor is stimulated?","o":["Alpha 1 receptors","M2 receptors","Beta 2 receptors","Beta 1 receptors"],"a":3,"ex":"الـbeta 1 موجود في القلب: stimulation بيعمل +ve chronotropic (معدل ضربات أعلى) و +ve inotropic (قوة انقباض أعلى).","terms":[["positive inotropic","زيادة قوة الانقباض"],["positive chronotropic","زيادة معدل الضربات"]]},{"id":"p3","i":3,"sec":"receptors","q":"A 35-year-old woman in an obesity clinic is given a drug that increases lipolysis and heat production in adipose tissue. Which receptor is stimulated?","o":["Beta 2 receptors","Beta 3 receptors","Alpha 2 receptors","Beta 1 receptors"],"a":1,"ex":"الـbeta 3 موجود في الـadipose tissue: stimulation بيحلل الدهون (lipolysis) ويولّد حرارة (thermogenesis).","terms":[["lipolysis","تحلل الدهون"],["thermogenesis","توليد الحرارة"],["adipose tissue","النسيج الدهني"]]},{"id":"p4","i":4,"sec":"receptors","q":"A drug raises the blood pressure by constricting the arterioles. Which receptor is stimulated?","o":["M2 receptors","Beta 1 receptors","Beta 2 receptors","Alpha 1 receptors"],"a":3,"ex":"الـalpha 1 في الـarterioles بيعمل contraction → vasoconstriction → ضغط الدم يطلع.","terms":[["vasoconstriction","تضيق الأوعية"],["arterioles","الشرايين الصغيرة"]]},{"id":"p5","i":5,"sec":"receptors","q":"A drug relaxes the wall of the urinary bladder and helps the patient retain urine. Which receptor does it act on?","o":["Beta 2 receptors","M3 receptors","Beta 1 receptors","Alpha 1 receptors"],"a":0,"ex":"جدار الـurinary bladder فيه beta 2 اللي بيعمل relaxation، فالبول بيتحجز. الـM3 بيعمل contraction ويسبب micturition.","terms":[["urinary bladder","المثانة"],["retention of urine","احتباس البول"]]},{"id":"p6","i":6,"sec":"receptors","q":"A drug contracts the internal urethral sphincter and causes retention of urine. Which receptor does it stimulate?","o":["Beta 2 receptors","Alpha 1 receptors","M3 receptors","Alpha 2 receptors"],"a":1,"ex":"الـalpha 1 في الـinternal urethral sphincter بيعمل contraction → احتباس البول.","terms":[["internal urethral sphincter","مصرة الإحليل الداخلية"],["contraction","انقباض"]]},{"id":"p7","i":7,"sec":"receptors","q":"A drug acts on the alpha 2 receptors of the wall of the gastrointestinal tract. The result is:","o":["Relaxation of the wall","Increased motility","Contraction of the wall","Increased secretion"],"a":0,"ex":"الـalpha 2 في جدار الـGIT بيعمل relaxation، وده جزء من إن السمبثاوي بيوقف الهضم.","terms":[["gastrointestinal tract","القناة الهضمية"],["motility","الحركة الدودية"]]},{"id":"p8","i":8,"sec":"receptors","q":"Sympathetic stimulation relaxes the wall of the rectum. This effect is mediated by which receptor?","o":["Beta 1 receptors","Alpha 1 receptors","Alpha 2 receptors","Beta 2 receptors"],"a":3,"ex":"جدار الـrectum فيه beta 2 اللي بيعمل relaxation، فيحصل retention of feces. الـinternal anal sphincter بينقبض بالـalpha 1.","terms":[["rectum","المستقيم"],["retention of feces","احتباس البراز"]]},{"id":"p9","i":9,"sec":"receptors","q":"A frightened man's pupils become dilated. Contraction of the dilator pupillae muscle is mediated by which receptor?","o":["M3 receptors","Alpha 1 receptors","Alpha 2 receptors","Beta 2 receptors"],"a":1,"ex":"الـdilator pupillae فيه alpha 1، والـcontraction بيوسع الحدقة (mydriasis).","terms":[["dilator pupillae","العضلة الموسعة للحدقة"],["mydriasis","اتساع الحدقة"]]},{"id":"p10","i":10,"sec":"receptors","q":"A drug increases salivary secretion. It acts mainly on which receptor?","o":["M2 receptors","M1 receptors","M3 receptors","Alpha 1 receptors"],"a":1,"ex":"الـM1 موجود في الـsalivary glands، وstimulation بيزود الإفراز.","terms":[["salivary glands","الغدد اللعابية"],["secretion","إفراز"]]},{"id":"p11","i":11,"sec":"receptors","q":"A 61-year-old man with a gastric ulcer takes a drug that decreases HCl secretion from the parietal cells. The drug blocks which receptor?","o":["M1 receptors","Beta 2 receptors","M3 receptors","M2 receptors"],"a":0,"ex":"الـparietal cells في المعدة فيها M1، وهي اللي بتفرز الـHCl المسؤول عن هضم البروتين. الـM3 في العضلة الملساء مش في الخلايا الجدارية.","terms":[["parietal cells","الخلايا الجدارية"],["HCl","حمض الهيدروكلوريك"]]},{"id":"p12","i":12,"sec":"receptors","q":"A drug slows the heart and decreases the force of contraction. Which receptor does it stimulate?","o":["M3 receptors","M1 receptors","M2 receptors","Beta 1 receptors"],"a":2,"ex":"الـM2 في القلب: stimulation بيعمل -ve chronotropic و -ve inotropic، يعني ضربات أقل وقوة أقل.","terms":[["negative chronotropic","تقليل معدل الضربات"],["negative inotropic","تقليل قوة الانقباض"]]},{"id":"p13","i":13,"sec":"receptors","q":"A drug contracts the wall of the urinary bladder and causes micturition. Which receptor does it stimulate?","o":["Alpha 1 receptors","M2 receptors","M1 receptors","M3 receptors"],"a":3,"ex":"الـM3 في العضلة الملساء للمثانة: contraction للجدار → micturition، وكمان بيعمل relaxation للـinternal urethral sphincter.","terms":[["micturition","التبول"],["smooth muscle","العضلة الملساء"]]},{"id":"p14","i":14,"sec":"receptors","q":"Which receptor is present on the smooth muscle of the arterioles?","o":["M4 receptors","M2 receptors","M1 receptors","M3 receptors"],"a":3,"ex":"الـM3 موجود في العضلة الملساء للـGIT والـrectum والـurinary bladder والـarterioles.","terms":[["arterioles","الشرايين الصغيرة"]]},{"id":"p15","i":15,"sec":"receptors","q":"Which type of receptor is found in the autonomic ganglia?","o":["M2 receptors","Alpha 1 receptors","M1 receptors","Nicotinic receptors"],"a":3,"ex":"الـautonomic ganglia فيها nicotinic receptors: الـpreganglionic fiber بتفرز ACh على receptor نيكوتيني.","terms":[["autonomic ganglia","العقد الأوتونوميكية"],["nicotinic receptors","المستقبلات النيكوتينية"]]},{"id":"p16","i":16,"sec":"receptors","q":"Which muscarinic receptor subtype is found mainly in the central nervous system?","o":["M2 receptors","M3 receptors","M5 receptors","M4 receptors"],"a":2,"ex":"الدكتور قال الأنواع M1 و M2 و M3 و M4 و M5 (in CNS) — يعني M5 في الجهاز العصبي المركزي.","terms":[["central nervous system","الجهاز العصبي المركزي"]]},{"id":"p17","i":17,"sec":"receptors","q":"Adrenaline has a greater effect than noradrenaline on:","o":["Cardiac contractility","Vasoconstriction of skin vessels","Bronchial muscle tone","Arterial blood pressure"],"a":0,"ex":"الأدرينالين تأثيره أقوى على قوة انقباض القلب (beta 1)، أما النورأدرينالين فتأثيره أقوى على ضغط الدم بالـvasoconstriction عن طريق alpha 1.","terms":[["adrenaline","الأدرينالين"],["noradrenaline","النورأدرينالين"],["cardiac contractility","قوة انقباض القلب"]]},{"id":"p18","i":18,"sec":"receptors","q":"Noradrenaline raises the arterial blood pressure more than adrenaline because it acts strongly on:","o":["Beta 1 receptors","Alpha 1 receptors","Beta 3 receptors","M3 receptors"],"a":1,"ex":"النورأدرينالين بيضيق الشرايين بالـalpha 1، فالضغط يطلع أكتر من الأدرينالين.","terms":[["arterial blood pressure","ضغط الدم الشرياني"]]},{"id":"p19","i":19,"sec":"receptors","q":"Sympathetic stimulation causes vasoconstriction of all blood vessels except those supplying:","o":["The heart and skeletal muscles","The skin and kidneys","The gut and spleen","The brain and liver"],"a":0,"ex":"القاعدة العامة في المحاضرة: السمبثاوي بيضيق كل الأوعية ما عدا اللي بتغذي القلب والعضلات الهيكلية.","terms":[["skeletal muscles","العضلات الهيكلية"],["vasoconstriction","تضيق الأوعية"]]},{"id":"p20","i":20,"sec":"receptors","q":"Which postganglionic sympathetic fibers release acetylcholine?","o":["Those supplying the blood vessels of the skin","Those supplying the heart muscle","Those supplying the blood vessels of skeletal muscle","Those supplying the salivary glands"],"a":2,"ex":"الدكتور عدّ الـcholinergic fibers: postganglionic sympathetic للـblood vessels of skeletal muscle — ده الاستثناء الوحيد في السمبثاوي.","terms":[["cholinergic fibers","الألياف الكولينية"],["postganglionic","بعد العقدة"]]},{"id":"p21","i":21,"sec":"receptors","q":"Which drug blocks the nicotinic receptors of the autonomic ganglia?","o":["Atropine","Neostigmine","Hexamethonium","Pilocarpine"],"a":2,"ex":"الـnicotinic receptors بتتبلوك بالـhexamethonium و tetraethyl ammonium والـnicotine بجرعة كبيرة. الأتروبين بيمنع الـmuscarinic.","terms":[["hexamethonium","هيكساميثونيوم"]]},{"id":"p22","i":22,"sec":"receptors","q":"Atropine blocks which type of receptor?","o":["Beta 2 receptors","Nicotinic receptors","Alpha 1 receptors","Muscarinic receptors"],"a":3,"ex":"الأتروبين والهوماتروبين بيمنعوا الـmuscarinic receptors في الـeffector organ.","terms":[["atropine","الأتروبين"],["muscarinic receptors","المستقبلات المسكارينية"]]},{"id":"p23","i":23,"sec":"receptors","q":"Pilocarpine acts by:","o":["Blocking nicotinic receptors","Stimulating muscarinic receptors","Blocking muscarinic receptors","Stimulating nicotinic receptors"],"a":1,"ex":"الـmuscarinic receptors بتتحفز بالـmuscarine والـpilocarpine والـanti-choline esterase.","terms":[["pilocarpine","بيلوكاربين"],["anti-cholinesterase","مضاد الكولين إستراز"]]},{"id":"p24","i":24,"sec":"receptors","q":"A 64-year-old man with an enlarged prostate has difficulty passing urine. To relax the internal urethral sphincter, which receptor should be blocked?","o":["Alpha 1 receptors","M3 receptors","Alpha 2 receptors","Beta 2 receptors"],"a":0,"ex":"الـinternal urethral sphincter فيه alpha 1؛ لما نمنعه بيرتخي ويسهل التبول، ولو حفزناه هيقفل أكتر.","terms":[["prostate","البروستاتا"],["internal urethral sphincter","مصرة الإحليل الداخلية"]]},{"id":"p25","i":25,"sec":"receptors","q":"A drug that blocks M2 receptors on the heart will cause:","o":["Decrease in heart rate","Increase in heart rate","Increase in gastric HCl secretion","Bronchoconstriction"],"a":1,"ex":"الـM2 هو اللي بيهدي القلب؛ لما نمنعه بنشيل الـvagal tone، فالـheart rate يزيد (tachycardia).","terms":[["vagal tone","التوتر المبهمي"],["tachycardia","تسارع ضربات القلب"]]},{"id":"p26","i":26,"sec":"receptors","q":"A drug that stimulates beta 2 receptors in the bronchial wall causes:","o":["Bronchoconstriction","Bronchodilatation","No change in the airway","Increased bronchial secretions"],"a":1,"ex":"الـbeta 2 بيعمل relaxation لعضلة الـbronchi → توسع. اللي يضيّق الـbronchi هو الـM3 (parasympathetic).","terms":[["bronchodilatation","توسع الشعب"],["bronchoconstriction","تضيق الشعب"]]},{"id":"p27","i":27,"sec":"symp","q":"A man is suddenly frightened. Which of the following eye changes occurs?","o":["Drooping of the upper eyelid","Constriction of the pupil","Increased tear secretion","Dilatation of the pupil"],"a":3,"ex":"السمبثاوي بيعمل contraction للـdilator pupillae → mydriasis، وبيقلل إفراز الدمع، ويرفع الجفن العلوي.","terms":[["tear secretion","إفراز الدمع"],["ptosis","سقوط الجفن"]]},{"id":"p28","i":28,"sec":"symp","q":"Sympathetic stimulation of the heart causes:","o":["Increase in heart rate only","Decrease in heart rate with coronary vasoconstriction","Increase in heart rate and force of contraction","Decrease in heart rate and force of contraction"],"a":2,"ex":"السمبثاوي: +ve chronotropic و +ve inotropic، وكمان vasodilatation للـcoronary vessels.","terms":[["coronary vessels","الشرايين التاجية"]]},{"id":"p29","i":29,"sec":"symp","q":"Sympathetic stimulation of the lung causes:","o":["Bronchodilatation and pulmonary vasoconstriction","Bronchodilatation and pulmonary vasodilatation","Bronchoconstriction and pulmonary vasoconstriction","Bronchoconstriction and pulmonary vasodilatation"],"a":0,"ex":"السمبثاوي: relaxation لعضلة الـbronchi (bronchodilatation) و vasoconstriction للأوعية الرئوية. العكس بالظبط في الباراسمبثاوي.","terms":[["pulmonary vessels","الأوعية الرئوية"]]},{"id":"p30","i":30,"sec":"symp","q":"During exercise, sympathetic stimulation of the liver causes:","o":["Glycogenolysis and hypoglycemia","No change in blood glucose","Glycogenolysis and hyperglycemia","Glycogenesis and hypoglycemia"],"a":2,"ex":"السمبثاوي بيكسر الجليكوجين في الكبد (glycogenolysis) فالجلوكوز يطلع في الدم (hyperglycemia)، وكمان بيزود الـmetabolic rate والـfibrinogen.","terms":[["glycogenolysis","تكسر الجليكوجين"],["hyperglycemia","ارتفاع سكر الدم"]]},{"id":"p31","i":31,"sec":"symp","q":"Sympathetic stimulation of the pancreas:","o":["Stimulates glucagon secretion and inhibits insulin secretion","Stimulates both glucagon and insulin","Stimulates insulin secretion and inhibits glucagon secretion","Inhibits both glucagon and insulin"],"a":0,"ex":"السمبثاوي بيزود الجلوكاجون ويقلل الإنسولين، وده بيساعد على رفع سكر الدم وقت الطوارئ.","terms":[["glucagon","الجلوكاجون"],["insulin","الإنسولين"]]},{"id":"p32","i":32,"sec":"symp","q":"The adrenal medulla secretes:","o":["50% adrenaline and 50% noradrenaline","20% adrenaline and 80% noradrenaline","Adrenaline only","80% adrenaline and 20% noradrenaline"],"a":3,"ex":"المحاضرة: 80% adrenaline و 20% noradrenaline.","terms":[["adrenal medulla","نخاع الكظر"]]},{"id":"p33","i":33,"sec":"symp","q":"Sympathetic stimulation of the gastrointestinal tract causes:","o":["Contraction of the wall and relaxation of the sphincters","Contraction of the wall and contraction of the sphincters","Relaxation of the wall and contraction of the sphincters","Relaxation of the wall and relaxation of the sphincters"],"a":2,"ex":"السمبثاوي بيوقف الهضم: relaxation للجدار و contraction للـsphincters.","terms":[["sphincters","المصارات"]]},{"id":"p34","i":34,"sec":"symp","q":"Sympathetic stimulation of the urinary bladder causes:","o":["Inhibition of the wall and contraction of the internal urethral sphincter","Inhibition of the wall and inhibition of the sphincter","Contraction of the wall and contraction of the sphincter","Contraction of the wall and inhibition of the internal urethral sphincter"],"a":0,"ex":"النتيجة retention of urine: الجدار يرتخي والمصرة الداخلية تنقبض.","terms":[["retention of urine","احتباس البول"]]},{"id":"p35","i":35,"sec":"symp","q":"Sympathetic stimulation of the male genitalia causes:","o":["Erection","Ejaculation","Neither ejaculation nor erection","Both ejaculation and erection"],"a":1,"ex":"السمبثاوي = ejaculation، والباراسمبثاوي = erection. دي نقطة بيتلخبطوا فيها كتير.","terms":[["ejaculation","القذف"],["erection","الانتصاب"]]},{"id":"p36","i":36,"sec":"symp","q":"The sympathetic nervous system arises from:","o":["The lateral horn cells of the sacral segments","The lateral horn cells of all thoracic and upper three lumbar segments","The cranial nerves only","The anterior horn cells of the spinal cord"],"a":1,"ex":"السمبثاوي thoracolumbar: الـlateral horn cells لكل الـthoracic وأول 3 lumbar. الباراسمبثاوي cranio-sacral.","terms":[["lateral horn cells","خلايا القرن الجانبي"],["thoracolumbar","صدري قطني"]]},{"id":"p37","i":37,"sec":"symp","q":"Which ganglia lie on both sides of the vertebral column and relay sympathetic fibers?","o":["Paravertebral ganglia","Collateral ganglia","Terminal ganglia","Ciliary ganglion"],"a":0,"ex":"الـparavertebral ganglia (lateral) على جنبي العمود الفقري وهي relay للسمبثاوي. الـterminal ganglia جوه أو جنب العضو وهي للباراسمبثاوي.","terms":[["paravertebral ganglia","العقد المجاورة للفقرات"],["terminal ganglia","العقد الطرفية"]]},{"id":"p38","i":38,"sec":"para","q":"The parasympathetic nervous system arises from:","o":["Thoracolumbar outflow","The lateral horn cells of the thoracic segments","The anterior horn cells of the spinal cord","Craniosacral outflow"],"a":3,"ex":"باراسمبثاوي = cranio-sacral: ألياف من الـoculomotor والـfacial والـglossopharyngeal والـvagus، plus الـsacral outflow من S2 و S3 و S4.","terms":[["craniosacral","قحفي عجزي"],["sacral outflow","التصريف العجزي"]]},{"id":"p39","i":39,"sec":"para","q":"Which nerve causes constriction of the pupil?","o":["The oculomotor nerve","The vagus nerve","The facial nerve","The glossopharyngeal nerve"],"a":0,"ex":"الـoculomotor (الثالث) من الـEdinger-Westphal nucleus، وبيعمل relay في الـciliary ganglion → contraction للـconstrictor pupillae → meiosis.","terms":[["constrictor pupillae","العضلة المضيقة للحدقة"],["meiosis","ضيق الحدقة"]]},{"id":"p40","i":40,"sec":"para","q":"Secretion of the parotid gland is increased by which nerve?","o":["The vagus nerve","The oculomotor nerve","The glossopharyngeal nerve","The facial nerve"],"a":2,"ex":"الـglossopharyngeal (التاسع) من الـinferior salivary nucleus في الـmedulla، وrelay في الـotic ganglion → إفراز الـparotid.","terms":[["parotid gland","الغدة النكفية"],["otic ganglion","العقدة الأذنية"]]},{"id":"p41","i":41,"sec":"para","q":"The submandibular and sublingual glands are supplied by:","o":["The glossopharyngeal nerve","The facial nerve","The oculomotor nerve","The vagus nerve"],"a":1,"ex":"الـfacial (السابع) من الـsuperior salivary nucleus في الـpons، وrelay في الـsphenopalatine ganglion → إفراز الـsubmandibular والـsublingual.","terms":[["submandibular gland","الغدة تحت الفكية"],["sublingual gland","الغدة تحت اللسانية"]]},{"id":"p42","i":42,"sec":"para","q":"Parasympathetic stimulation of the heart causes:","o":["Bronchodilatation","Increase in coronary blood flow","Positive inotropic and chronotropic effects","Negative inotropic and chronotropic effects"],"a":3,"ex":"الـvagus بيهدي القلب: -ve ino و -ve chrono، وبيقلل الـcoronary blood flow واستهلاك الأكسجين.","terms":[["coronary blood flow","سريان الدم في الشرايين التاجية"]]},{"id":"p43","i":43,"sec":"para","q":"Parasympathetic stimulation of the lung causes:","o":["Bronchodilatation and pulmonary vasoconstriction","Bronchoconstriction and pulmonary vasodilatation","Bronchoconstriction and pulmonary vasoconstriction","Bronchodilatation and pulmonary vasodilatation"],"a":1,"ex":"الـvagus: constriction للـbronchi و vasodilatation للأوعية الرئوية — عكس السمبثاوي بالظبط.","terms":[["bronchoconstriction","تضيق الشعب"]]},{"id":"p44","i":44,"sec":"para","q":"Parasympathetic stimulation of the gall bladder causes:","o":["Evacuation of the gall bladder and relaxation of the sphincter of Oddi","No effect on the gall bladder","Relaxation of the gall bladder wall","Contraction of the sphincter of Oddi and retention of bile"],"a":0,"ex":"الـvagus: motor لجدار الـgall bladder (evacuation) و inhibitory للـsphincter of Oddi، فالمرارة تفضى.","terms":[["gall bladder","المرارة"],["sphincter of Oddi","مصرة أودي"]]},{"id":"p45","i":45,"sec":"para","q":"Micturition is controlled by the parasympathetic outflow from:","o":["S2, S3 and S4","The vagus nerve","The glossopharyngeal nerve","T1 to L3"],"a":0,"ex":"الـsacral outflow من S2 و S3 و S4 عن طريق الـpelvic nerve → contraction لجدار المثانة و inhibition للمصرة الداخلية.","terms":[["pelvic nerve","العصب الحوضي"],["micturition","التبول"]]},{"id":"p46","i":46,"sec":"para","q":"Erection of the male genitalia is a function of:","o":["The adrenal medulla","The parasympathetic nervous system","The sympathetic nervous system","The somatic nervous system"],"a":1,"ex":"الـerection باراسمبثاوي (S2 و S3 و S4)، والـejaculation سمبثاوي.","terms":[["erection","الانتصاب"]]},{"id":"p47","i":47,"sec":"para","q":"The oculomotor nerve relays in which ganglion?","o":["The otic ganglion","The terminal ganglia of the vagus","The sphenopalatine ganglion","The ciliary ganglion"],"a":3,"ex":"oculomotor → ciliary ganglion. facial → sphenopalatine. glossopharyngeal → otic.","terms":[["ciliary ganglion","العقدة الهدبية"]]},{"id":"p48","i":48,"sec":"nt","q":"Acetylcholine is formed from:","o":["Noradrenaline and acetate","Dopa and acetate","Acetyl Co-A and choline","Tyrosine and choline"],"a":2,"ex":"ACh = acetate + Co-enzyme A → acetyl Co-A، وبعدين acetyl Co-A + choline → acetylcholine.","terms":[["acetyl Co-A","أسيتيل مرافق الإنزيم أ"],["choline","الكولين"]]},{"id":"p49","i":49,"sec":"nt","q":"Acetylcholine is removed from the synapse by:","o":["Active reuptake into the nerve ending","Cholinesterase enzyme","COMT","Monoamine oxidase"],"a":1,"ex":"ACh بيتكسر بالـcholine esterase. الـMAO والـCOMT للـnoradrenaline، والـreuptake كمان للـnoradrenaline.","terms":[["cholinesterase","إنزيم الكولين إستراز"],["reuptake","إعادة الامتصاص"]]},{"id":"p50","i":50,"sec":"nt","q":"Noradrenaline is synthesized from tyrosine in the order:","o":["Dopamine → tyrosine → L-dopa → noradrenaline","Tyrosine → L-dopa → dopamine → noradrenaline","Tyrosine → dopamine → L-dopa → noradrenaline","Tyrosine → noradrenaline → dopamine → L-dopa"],"a":1,"ex":"الترتيب في المحاضرة: tyrosine → L-dopa → dopamine → noradrenaline.","terms":[["tyrosine","التيروزين"],["dopamine","الدوبامين"]]},{"id":"p51","i":51,"sec":"nt","q":"Most of the noradrenaline released at the nerve ending is removed by:","o":["Diffusion into the circulating blood","Destruction by COMT in the synaptic cleft","Active reuptake into the nerve ending","Destruction by MAO inside the nerve ending"],"a":2,"ex":"50–80% من الـnoradrenaline بترجع للـnerve ending بالـactive reuptake، والباقي بيتكسر بالـMAO والـCOMT.","terms":[["active reuptake","إعادة الامتصاص النشط"]]},{"id":"p52","i":52,"sec":"nt","q":"Noradrenaline is destroyed by which enzymes?","o":["MAO and COMT","Carbonic anhydrase","Acetyl transferase","Cholinesterase"],"a":0,"ex":"MAO (monoamine oxidase) و COMT (catechol-O-methyl transferase).","terms":[["MAO","أحادي أمين أوكسيداز"],["COMT","كاتيكول-أو-ميثيل ترانسفيراز"]]},{"id":"p53","i":53,"sec":"nt","q":"A small dose of nicotine stimulates:","o":["The beta 2 receptors of the bronchi","The alpha 1 receptors of the arterioles","The muscarinic receptors of the effector organs","The nicotinic receptors of the autonomic ganglia"],"a":3,"ex":"الـnicotine بجرعة صغيرة بيحفز الـnicotinic receptors في الـganglia، وبجرعة كبيرة بيبلوكها زي الـhexamethonium.","terms":[["nicotine","النيكوتين"]]},{"id":"p54","i":54,"sec":"nt","q":"Neostigmine increases the effect of acetylcholine because it:","o":["Increases acetylcholine release","Inhibits cholinesterase","Stimulates muscarinic receptors directly","Blocks nicotinic receptors"],"a":1,"ex":"الـanti-choline esterase (neostigmine و physostigmine) بتمنع تكسير الـACh، فالـACh يفضل موجود ويحفز الـreceptors.","terms":[["neostigmine","نيوستيجمين"]]},{"id":"p55","i":55,"sec":"disorders","q":"A patient has ptosis, meiosis, anhydrosis and a warm red skin on one side of the face. The lesion affects:","o":["The sympathetic innervation of the face","The facial nerve only","The oculomotor nerve","The parasympathetic innervation of the face"],"a":0,"ex":"دي أعراض Horner syndrome: ptosis + meiosis + anhydrosis + warm red skin، بسبب إصابة الـsympathetic innervation للوجه (injury في الـbrain stem).","terms":[["Horner syndrome","متلازمة هورنر"],["anhydrosis","انقطاع العرق"],["ptosis","سقوط الجفن"]]},{"id":"p56","i":56,"sec":"disorders","q":"In Horner syndrome, the pupil of the affected side shows:","o":["Dilatation with ptosis","Dilatation","Normal size with ptosis only","Constriction"],"a":3,"ex":"السمبثاوي هو اللي بيوسع الحدقة؛ لما يتأثر، الـpupil بيضيق (meiosis).","terms":[["meiosis","ضيق الحدقة"]]},{"id":"p57","i":57,"sec":"disorders","q":"An elderly diabetic patient complains of dizziness on standing up because of a fall in blood pressure. This is due to:","o":["Increased vagal tone","Sympathetic dysfunction","A lesion of the oculomotor nerve","Parasympathetic overactivity"],"a":1,"ex":"الـpostural hypotension من أعراض الـsympathetic dysfunction، وبيحصل في الـdiabetes mellitus وكبار السن.","terms":[["postural hypotension","انخفاض الضغط عند الوقوف"],["diabetes mellitus","مرض السكر"]]},{"id":"p58","i":58,"sec":"disorders","q":"A farmer exposed to malathion develops excessive salivation, sweating and a slow heart rate. Malathion acts by:","o":["Inhibiting noradrenaline release","Blocking muscarinic receptors","Inhibiting acetylcholinesterase","Blocking nicotinic receptors"],"a":2,"ex":"الـorganophosphates زي malathion والـnerve gases زي sarin بتمنع الـacetylcholinesterase، فالـACh يتراكم ويحفز الـmuscarinic receptors بشكل مفرط.","terms":[["organophosphates","مركبات الفوسفات العضوية"],["acetylcholinesterase","أسيتيل كولين إستراز"]]},{"id":"p59","i":59,"sec":"disorders","q":"Exposure to sarin gas causes:","o":["Blockade of the autonomic ganglia by nicotine","Reduced acetylcholine release from the nerve terminal","Blockade of the neuromuscular junction","Excessive activation of autonomic muscarinic receptors"],"a":3,"ex":"sarin بيمنع الـacetylcholinesterase → ACh يتراكم → فرط تحفيز الـmuscarinic receptors: إفرازات، عرق، بطء قلب، ضيق شعب.","terms":[["sarin","غاز السارين"]]},{"id":"p60","i":60,"sec":"nerve","q":"The resting membrane potential of a large nerve fiber is about:","o":["-70 mV","-90 mV","-55 mV","+35 mV"],"a":1,"ex":"-90 mV في الألياف العصبية الكبيرة والعضلات الهيكلية، و -70 mV في الـmedium sized neurons.","terms":[["resting membrane potential","جهد الغشاء في الراحة"]]},{"id":"p61","i":61,"sec":"nerve","q":"The resting membrane potential is mainly caused by:","o":["The myelin sheath around the axon","The Na-K pump only, without any leak channels","Voltage-gated Na channels open at rest","Selective permeability of the membrane"],"a":3,"ex":"الـselective permeability هي المسؤولة عن الجزء الأكبر من الـRMP، والـNa-K pump بيساهم بجزء أصغر.","terms":[["selective permeability","النفاذية الانتقائية"]]},{"id":"p62","i":62,"sec":"nerve","q":"The Na-K pump:","o":["Pumps 2 Na out and 3 K in","Pumps 3 Na out and 2 K in","Pumps 3 Na in and 2 K out","Pumps equal amounts of Na and K"],"a":1,"ex":"الـpump فيها 3 مواقع للـNa (بتطلع بره) و 2 مواقع للـK (بتدخل جوه)، وبتشتغل بالـATP.","terms":[["Na-K pump","مضخة الصوديوم والبوتاسيوم"]]},{"id":"p63","i":63,"sec":"nerve","q":"The firing level of the membrane is reached at:","o":["-90 mV","+35 mV","-70 mV","-55 mV"],"a":3,"ex":"عند -55 mV بتفتح كل الـvoltage-gated Na channels، وده الـfiring level.","terms":[["firing level","مستوى الاشتعال"]]},{"id":"p64","i":64,"sec":"nerve","q":"Complete depolarization of the membrane reaches:","o":["+35 mV","-90 mV","0 mV","-55 mV"],"a":0,"ex":"الـcomplete depolarization بيوصل لـ+35 mV بسبب فتح كل قنوات الـNa الحساسة للجهد.","terms":[["depolarization","إزالة الاستقطاب"]]},{"id":"p65","i":65,"sec":"nerve","q":"Repolarization of the membrane is due to:","o":["Opening of Na channels and closure of K channels","Inactivation of Na channels and opening of K channels","The Na-K pump only","Opening of calcium channels"],"a":1,"ex":"الـNa channels بتتقفل (inactivation) والـK channels بتفتح، فالـK يطلع والغشاء يرجع لمستوى الراحة.","terms":[["repolarization","إعادة الاستقطاب"]]},{"id":"p66","i":66,"sec":"nerve","q":"Hyperpolarization after the action potential is due to:","o":["Opening of chloride channels","Slow closure of the K channels","Opening of calcium channels","Rapid closure of the Na channels"],"a":1,"ex":"الـK بيفضل خارج شوية بسبب الـslow closure للـK channels، فالغشاء ينزل تحت مستوى الراحة.","terms":[["hyperpolarization","فرط الاستقطاب"]]},{"id":"p67","i":67,"sec":"nerve","q":"Lidocaine reduces the excitability of the nerve by blocking:","o":["Voltage-gated K channels","Calcium channels","Voltage-gated Na channels","The Na-K pump"],"a":2,"ex":"الـlocal anesthetics زي الـlidocaine بتمنع قنوات الـNa الحساسة للجهد، فمفيش depolarization ومفيش إحساس بالألم.","terms":[["lidocaine","ليدوكايين"],["local anesthetic","مخدر موضعي"]]},{"id":"p68","i":68,"sec":"nerve","q":"Hypocalcemia increases the excitability of the nerve by:","o":["Blocking K channels","Decreasing Na permeability","Increasing the activity of the Na-K pump","Increasing Na permeability"],"a":3,"ex":"نقص الكالسيوم بيزود نفاذية الـNa → excitability عالية (tetany)، والعكس في الـhypercalcemia.","terms":[["hypocalcemia","نقص الكالسيوم في الدم"],["excitability","الاستثارة"]]},{"id":"p69","i":69,"sec":"nerve","q":"In a myelinated nerve fiber, the myelin sheath is formed by:","o":["Schwann cells","Satellite cells","The node of Ranvier","The axon itself"],"a":0,"ex":"الـmyelin في الألياف العصبية المحيطة بيتكون من الـSchwann cells، وبيتقاطع عند الـnode of Ranvier.","terms":[["myelin sheath","غلاف الميالين"],["node of Ranvier","عقدة رانفييه"]]},{"id":"p70","i":70,"sec":"nmj","q":"The end plate potential is:","o":["Graded and propagated","Graded and not propagated","All-or-none and not propagated","All-or-none and propagated"],"a":1,"ex":"الـEPP متدرج (graded) ومش بينتشر لوحده؛ هو اللي بيوصل الغشاء لـfiring level فيحصل الـmuscle action potential.","terms":[["end plate potential","جهد الصفيحة الانتهائية"]]},{"id":"p71","i":71,"sec":"nmj","q":"Which ion enters the nerve terminal to cause release of acetylcholine?","o":["Calcium","Potassium","Chloride","Sodium"],"a":0,"ex":"وصول الـaction potential بيفتح قنوات الكالسيوم الحساسة للجهد، والـCa يدخل → exocytosis للحويصلات.","terms":[["calcium","الكالسيوم"],["exocytosis","الإخراج الخلوي"]]},{"id":"p72","i":72,"sec":"nmj","q":"Curare blocks neuromuscular transmission by:","o":["Preventing vesicle rupture","Inhibiting cholinesterase","Blocking calcium channels","Competing with acetylcholine at the receptors"],"a":3,"ex":"الـcurare بينافس الـACh على الـreceptors، فمفيش depolarization للعضلة.","terms":[["curare","الكراري"]]},{"id":"p73","i":73,"sec":"nmj","q":"A patient with myasthenia gravis has weakness of the skeletal muscles. Which of these drugs improves the weakness?","o":["Hexamethonium","Neostigmine","Curare","Atropine"],"a":1,"ex":"الـmyasthenia gravis فيها أجسام مضادة للـACh receptors، فالعلاج anti-choline esterase (neostigmine) بيقلل تكسير الـACh فيزود المتاح منه ويحسن الضعف. الـcurare بيعمل العكس.","terms":[["myasthenia gravis","الوهن العضلي الوبيل"],["neostigmine","نيوستيجمين"]]},{"id":"p74","i":74,"sec":"nmj","q":"Myasthenia gravis is caused by:","o":["Antibodies against acetylcholine receptors","Excess acetylcholine esterase in the synaptic cleft","Blockade of calcium channels in the nerve terminal","Deficiency of acetylcholine at the end plate"],"a":0,"ex":"مرض وراثي وautoimmune، بيصيب الإناث أكتر، والأجسام المضادة بتكسر الـreceptors → ضعف عضلي، وممكن يموت من شلل عضلات التنفس.","terms":[["autoimmune","مناعي ذاتي"],["respiratory muscles","عضلات التنفس"]]},{"id":"p75","i":75,"sec":"nmj","q":"Cobra venom (bungarotoxin) causes paralysis by:","o":["Binding to acetylcholine receptors","Depleting acetylcholine vesicles","Inhibiting cholinesterase","Blocking calcium channels"],"a":0,"ex":"الـbungarotoxin في سم الكوبرا بيرتبط بالـACh receptors ويمنع الـtransmission.","terms":[["bungarotoxin","بنجاروتوكسين"],["venom","السم"]]},{"id":"p76","i":76,"sec":"nmj","q":"Magnesium decreases neuromuscular transmission by:","o":["Increasing calcium entry into the nerve terminal","Blocking the rupture of acetylcholine vesicles","Stimulating the acetylcholine receptors directly","Inhibiting acetylcholinesterase in the synaptic cleft"],"a":1,"ex":"الكالسيوم بيزود الـtransmission، والـmagnesium بيمنع انفجار الحويصلات فيقللها.","terms":[["magnesium","الماغنسيوم"],["vesicles","الحويصلات"]]},{"id":"p77","i":77,"sec":"nmj","q":"The delay at the neuromuscular junction is about:","o":["0.05 millisecond","0.5 millisecond","0.5 second","5 milliseconds"],"a":1,"ex":"الـdelay 0.5 msec = الوقت اللازم لإفراز الـACh ودخول الـNa والوصول للـfiring level.","terms":[["delay","التأخير"]]}]};
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = window.APP_DATA;
+  var QS = DATA.questions;
+  var SECS = DATA.sections;
+  var KEY = 'physio-mcq-v1';
+
+  var SEC_NAME = {};
+  SECS.forEach(function (s) { SEC_NAME[s[0]] = s[1]; });
+
+  var state = {
+    view: 'quiz',
+    filter: 'all',
+    answers: {},
+    cur: { quiz: 0 }
+  };
+
+  var el = {};
+  ['tabQuiz', 'tabMistakes', 'mistakeBadge', 'counter', 'answeredCount',
+   'progressFill', 'quizView', 'mistakesView', 'sectionFilters', 'qChip', 'qSec', 'qSource',
+   'qText', 'options', 'feedback', 'studyBlock', 'termsList', 'explainText',
+   'mistakesSummary', 'mistakesList', 'navbar', 'prevBtn', 'nextBtn', 'clearModal', 'cancelClear',
+   'confirmClear', 'toast', 'aboutModal', 'aboutClose', 'aboutBtn', 'clearBtn'].forEach(function (id) {
+    el[id] = document.getElementById(id);
+  });
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (s && typeof s === 'object') {
+        state.answers = s.answers || {};
+        state.cur = s.cur || state.cur;
+        state.filter = s.filter || 'all';
+        state.view = s.view === 'mistakes' ? 'mistakes' : 'quiz';
+      }
+    } catch (e) {}
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        answers: state.answers, cur: state.cur, filter: state.filter, view: state.view
+      }));
+    } catch (e) {}
+  }
+
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.toast.hidden = true; }, 2200);
+  }
+
+  function filtered() {
+    if (state.filter === 'all') return QS;
+    return QS.filter(function (q) { return q.sec === state.filter; });
+  }
+
+  function isWrong(q) {
+    var a = state.answers[q.id];
+    return a !== undefined && a !== q.a;
+  }
+
+  function wrongList() { return QS.filter(isWrong); }
+
+  function answeredCount() {
+    return QS.filter(function (q) { return state.answers[q.id] !== undefined; }).length;
+  }
+
+  function correctCount() {
+    return QS.filter(function (q) { return state.answers[q.id] === q.a; }).length;
+  }
+
+  function clamp(n, lo, hi) { return Math.min(Math.max(n, lo), hi); }
+
+  function paintBadges() {
+    el.mistakeBadge.textContent = String(wrongList().length);
+  }
+
+  function paintProgress() {
+    var done = answeredCount();
+    var pct = QS.length ? Math.round((done / QS.length) * 100) : 0;
+    el.progressFill.style.width = pct + '%';
+    el.answeredCount.textContent = done + '/' + QS.length + ' متجاوب';
+    el.counter.textContent = correctCount() + ' صح · ' + wrongList().length + ' خطأ';
+  }
+
+  function setView(v) {
+    state.view = (v === 'mistakes') ? v : 'quiz';
+    el.quizView.hidden = state.view !== 'quiz';
+    el.mistakesView.hidden = state.view !== 'mistakes';
+    el.navbar.hidden = state.view !== 'quiz';
+    [['tabQuiz', 'quiz'], ['tabMistakes', 'mistakes']].forEach(function (p) {
+      el[p[0]].classList.toggle('is-active', p[1] === state.view);
+    });
+    save();
+    if (state.view === 'quiz') renderQuiz();
+    else renderMistakes();
+  }
+
+  function renderFilters() {
+    el.sectionFilters.innerHTML = '';
+    SECS.forEach(function (s) {
+      var n = s[0] === 'all' ? QS.length : QS.filter(function (q) { return q.sec === s[0]; }).length;
+      if (!n) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (state.filter === s[0] ? ' on' : '');
+      b.textContent = s[1] + ' (' + n + ')';
+      b.addEventListener('click', function () {
+        state.filter = s[0];
+        state.cur.quiz = 0;
+        save();
+        renderFilters();
+        renderQuiz();
+      });
+      el.sectionFilters.appendChild(b);
+    });
+  }
+
+  function optionButtons(container, q, chosen, onPick, live) {
+    container.innerHTML = '';
+    q.o.forEach(function (text, k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      var lab = document.createElement('span');
+      lab.className = 'opt-k';
+      lab.textContent = String.fromCharCode(65 + k);
+      var tx = document.createElement('span');
+      tx.className = 'opt-t';
+      tx.textContent = text;
+      b.appendChild(lab);
+      b.appendChild(tx);
+      if (chosen !== undefined && !live) {
+        b.disabled = true;
+        if (k === q.a) b.classList.add('correct');
+        else if (k === chosen) b.classList.add('wrong');
+        if (k === chosen && k === q.a) b.classList.add('correct');
+      }
+      b.addEventListener('click', function () { onPick(k); });
+      container.appendChild(b);
+    });
+  }
+
+  function renderQuiz() {
+    var list = filtered();
+    if (!list.length) return;
+    var i = clamp(state.cur.quiz || 0, 0, list.length - 1);
+    state.cur.quiz = i;
+    var q = list[i];
+    var chosen = state.answers[q.id];
+
+    el.qChip.textContent = 'Q' + q.i;
+    el.qSec.textContent = SEC_NAME[q.sec] || '';
+    el.qSource.hidden = false;
+    el.qText.textContent = q.q;
+    optionButtons(el.options, q, chosen, function (k) { pick(q, k); });
+
+    if (chosen === undefined) {
+      el.feedback.textContent = '';
+      el.studyBlock.hidden = true;
+    } else {
+      el.feedback.textContent = chosen === q.a ? 'صح' : 'غلط — الصح: ' + q.o[q.a];
+      el.feedback.className = 'feedback ' + (chosen === q.a ? 'ok' : 'no');
+      paintStudy(q, chosen);
+    }
+    save();
+    paintProgress();
+  }
+
+  function paintStudy(q, chosen) {
+    el.termsList.innerHTML = '';
+    (q.terms || []).forEach(function (pair) {
+      var li = document.createElement('li');
+      var en = document.createElement('b');
+      en.textContent = pair[0];
+      var ar = document.createElement('span');
+      ar.textContent = ' = ' + pair[1];
+      li.appendChild(en);
+      li.appendChild(ar);
+      el.termsList.appendChild(li);
+    });
+    el.explainText.textContent = q.ex || '';
+    el.studyBlock.hidden = false;
+  }
+
+  function pick(q, k, retry) {
+    if (state.answers[q.id] !== undefined && !retry) return;
+    state.answers[q.id] = k;
+    save();
+    if (state.view === 'quiz') renderQuiz();
+    else renderMistakes();
+    paintBadges();
+  }
+
+  function renderMistakes() {
+    var list = wrongList();
+    el.mistakesSummary.textContent = list.length
+      ? list.length + ' سؤال غلط. أول ما تحل السؤال صح بينزل من القايمة.'
+      : 'مفيش أخطاء دلوقتي.';
+    el.mistakesList.innerHTML = '';
+    list.forEach(function (q) {
+      var card = document.createElement('div');
+      card.className = 'mistake-card';
+      var h = document.createElement('p');
+      h.className = 'qtext';
+      h.textContent = 'Q' + q.i + ' · ' + q.q;
+      card.appendChild(h);
+      var opts = document.createElement('div');
+      opts.className = 'options';
+      optionButtons(opts, q, state.answers[q.id], function (k) { pick(q, k, true); }, true);
+      card.appendChild(opts);
+      var fb = document.createElement('p');
+      fb.className = 'feedback no';
+      fb.textContent = 'الصح: ' + q.o[q.a];
+      card.appendChild(fb);
+      var ex = document.createElement('p');
+      ex.className = 'explain-text';
+      ex.textContent = q.ex || '';
+      card.appendChild(ex);
+      el.mistakesList.appendChild(card);
+    });
+    paintProgress();
+  }
+
+  function step(d) {
+    if (state.view === 'quiz') {
+      var list = filtered();
+      state.cur.quiz = clamp((state.cur.quiz || 0) + d, 0, list.length - 1);
+      save();
+      renderQuiz();
+    }
+  }
+
+  el.tabQuiz.addEventListener('click', function () { setView('quiz'); });
+  el.tabMistakes.addEventListener('click', function () { setView('mistakes'); });
+  el.prevBtn.addEventListener('click', function () { step(-1); });
+  el.nextBtn.addEventListener('click', function () { step(1); });
+
+  el.aboutBtn.addEventListener('click', function () { el.aboutModal.hidden = false; });
+  el.aboutClose.addEventListener('click', function () { el.aboutModal.hidden = true; });
+  el.clearBtn.addEventListener('click', function () { el.clearModal.hidden = false; });
+  el.cancelClear.addEventListener('click', function () { el.clearModal.hidden = true; });
+  el.confirmClear.addEventListener('click', function () {
+    state.answers = {};
+    state.cur = { quiz: 0 };
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    el.clearModal.hidden = true;
+    toast('تم مسح البيانات');
+    paintBadges();
+    paintProgress();
+    setView(state.view);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') step(1);
+    if (e.key === 'ArrowRight') step(-1);
+  });
+
+  load();
+  renderFilters();
+  paintBadges();
+  setView(state.view);
+})();
+
+</script>
+
+</body>
+</html>
