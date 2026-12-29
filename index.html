@@ -560,7 +560,7 @@ window.APP_DATA = {"sections":[["all","كل الأسئلة"],["receptors","ال�
 
     el.qChip.textContent = 'Q' + q.i;
     el.qSec.textContent = SEC_NAME[q.sec] || '';
-    el.qSource.hidden = false;
+    el.qSource.hidden = true;
     el.qText.textContent = q.q;
     optionButtons(el.options, q, chosen, function (k) { pick(q, k); });
 
